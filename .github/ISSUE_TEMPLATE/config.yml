@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全漏洞私密上报（Security Advisory）
+    url: https://github.com/zikrullam9-netizen/witcher3-nextgen-trainer/security/advisories/new
+    about: 如发现安全问题，请勿公开提交 Issue，请通过私密通道报告。
+  - name: 架构设计文档（ARCHITECTURE.md）
+    url: https://github.com/zikrullam9-netizen/witcher3-nextgen-trainer/blob/main/ARCHITECTURE.md
+    about: 提交大型改动前请先阅读系统架构与技术债登记表。

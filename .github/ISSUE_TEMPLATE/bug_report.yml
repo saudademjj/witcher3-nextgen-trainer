@@ -1,0 +1,52 @@
+name: Bug 报告（Bug Report）
+description: 报告程序崩溃、命令失效、UI 错位或状态失步等缺陷
+title: "[Bug] "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: 感谢反馈！请完整填写运行环境信息，以便维护者快速复现与定位。
+  - type: dropdown
+    id: game_backend
+    attributes:
+      label: 《巫师3》渲染后端
+      options:
+        - v4.04 DX12
+        - v4.04 DX11
+        - 旧版 v1.32（不受官方支持）
+    validations:
+      required: true
+  - type: dropdown
+    id: dpi_scale
+    attributes:
+      label: 系统 DPI 缩放比例
+      options:
+        - 100% (96 DPI)
+        - 125% (120 DPI)
+        - 150% (144 DPI)
+        - 175% / 200%+ (高分屏)
+        - 多显示器混合 DPI
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 操作系统与输入法环境
+      placeholder: 例如：Windows 11 24H2 / 微软拼音（中文模式） / 窗口化全屏
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: 最小复现步骤
+      placeholder: |
+        1. 启动游戏并进入存档...
+        2. 点击修改器中...
+        3. 观察到...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 调试日志（Tab 3 实时执行日志）
+      render: text

@@ -1,0 +1,33 @@
+name: 架构提案（RFC Proposal）
+description: 针对重大架构变更、协议演进或破坏性重构发起正式 RFC 评审
+title: "[RFC] "
+labels: ["rfc", "architecture"]
+body:
+  - type: input
+    id: rfc_id
+    attributes:
+      label: 提案编号与简称
+      placeholder: 例如：RFC-0002-per-monitor-dpi-layout-engine
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: 动机与现状缺陷（Motivation）
+      placeholder: 阐述当前架构为何无法满足目标 SLO，附上关联 Issue 与数据佐证。
+    validations:
+      required: true
+  - type: textarea
+    id: design
+    attributes:
+      label: 详细技术设计（Detailed Design）
+      placeholder: 包含模块边界、线程模型、接口契约、错误处理与边界条件。
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: 兼容性、安全评估与回滚策略（Compatibility & Rollback）
+      placeholder: 说明对现有配置/存档/权限模型的影响及灰度回退路径。
+    validations:
+      required: true
