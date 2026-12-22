@@ -30,6 +30,11 @@ jobs:
       - name: Run Unit Tests
         run: ctest --test-dir build -C Release --output-on-failure
 
+      - name: Install NSIS (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: choco install nsis -y --no-progress
+
       - name: Package NSIS Installer & Checksums (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
