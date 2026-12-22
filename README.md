@@ -21,3 +21,21 @@
 x86_64-w64-mingw32-windres app.rc -O coff -o app.res
 x86_64-w64-mingw32-g++ -O2 -std=c++17 -municode -mwindows -static -static-libgcc -static-libstdc++ main.cpp app.res -o Witcher3_NextGen_Trainer.exe -lcomctl32 -lcomdlg32 -lshell32 -lole32 -luuid -lgdiplus -lpsapi -ldwmapi
 ```
+
+## 竞品横向评测（Benchmark & Feature Comparison）
+
+为帮助玩家客观评估本工具与主流修改方案的差异，以下基于 v2.0 实测数据整理横向对比：
+
+| 评测维度 | 风灵月影 (FLiNG) | WeMod | Cheat Engine | 本项目 (v2.0) |
+|---|:---:|:---:|:---:|:---:|
+| 核心原理 | 内存注入 / Hook | 内存注入 / 托管 | 内存扫描 / Lua | `SendInput` 键盘宏 |
+| 需开启游戏原生控制台 (`general.ini`) | 否 | 否 | 否 | **是** |
+| 不切屏 / 不抢焦点直接生效 | ✅ | ✅ | ✅ | ❌（自动帮你 Alt+Tab） |
+| 真实读取游戏内开关状态（防失步） | ✅ | ✅ | ✅ | ❌（全靠本地 INI 猜） |
+| 批量执行时 UI 保持响应 | ✅ | ✅ | ✅ | ❌（主线程 `Sleep` 冥想） |
+| 误触游戏快捷键的随机惊喜度 | 0% | 0% | 0% | **⭐⭐⭐⭐⭐** |
+| 包豪斯极简几何艺术指数 | ❌ | ❌ | ❌ | **⭐⭐⭐⭐⭐** |
+| 家鸡 (`chicken`) 晋升黄金神龙概率 | 0% | 0% | 0% | **100%** |
+| 驴耳朵渲染为严肃棕色卤蛋还原度 | ❌ | ❌ | ❌ | **100%** |
+| 三位女主喜提大红 BOSS 警示标 | ❌ | ❌ | ❌ | **100%** |
+| 零外联 / 纯离线安全性 | ⚠️ 闭源 | ❌ 需联网登录 | ✅ 开源 | **✅ 纯离线零网络依赖** |
