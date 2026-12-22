@@ -18,6 +18,6 @@
 
 ## 自行编译（MinGW-w64 + NSIS）
 ```bash
-x86_64-w64-mingw32-windres app.rc -O coff -o app.res
-x86_64-w64-mingw32-g++ -O2 -std=c++17 -municode -mwindows -static -static-libgcc -static-libstdc++ main.cpp app.res -o Witcher3_NextGen_Trainer.exe -lcomctl32 -lcomdlg32 -lshell32 -lole32 -luuid -lgdiplus -lpsapi -ldwmapi
+# Debian/Ubuntu: sudo apt install g++-mingw-w64-x86-64 nsis
+./build.sh
 ```

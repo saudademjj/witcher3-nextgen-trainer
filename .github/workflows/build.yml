@@ -1,0 +1,26 @@
+name: Build & Test
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y g++-mingw-w64-x86-64 nsis
+      - run: ./build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: witcher3-nextgen-trainer
+          path: |
+            build/Witcher3_NextGen_Trainer.exe
+            Witcher3_NextGen_Trainer_Setup_v2.0.exe
+          if-no-files-found: error

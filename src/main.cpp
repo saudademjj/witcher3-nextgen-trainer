@@ -20,6 +20,7 @@
 #include <cwctype>
 #include <ctime>
 #include "database.h"
+#include "trainer_core.hpp"
 
 using namespace Gdiplus;
 
@@ -389,19 +390,17 @@ bool EnableGeneralIni(const std::wstring& iniPath, std::wstring& outMsg) {
     if (!in.is_open()) { outMsg = L"无法打开文件：" + iniPath; return false; }
     std::string content((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
     in.close();
-    if (content.find("DBGConsoleOn=true") != std::string::npos) {
+    std::string patched = w3trainer::PatchGeneralIniContent(content);
+    if (patched == content) {
         outMsg = L"general.ini 已开启 DBGConsoleOn=true，无需重复修改。"; return true;
     }
-    CopyFileW(iniPath.c_str(), (iniPath + L".bak").c_str(), FALSE);
-    size_t pos = content.find("[General]");
-    if (pos != std::string::npos) {
-        size_t eol = content.find('\n', pos);
-        if (eol == std::string::npos) content += "\r\nDBGConsoleOn=true\r\n";
-        else content.insert(eol + 1, "DBGConsoleOn=true\r\n");
-    } else content = "[General]\r\nDBGConsoleOn=true\r\n" + content;
+    // Keep the first backup: it is the only untouched copy.
+    if (!CopyFileW(iniPath.c_str(), (iniPath + L".bak").c_str(), TRUE) && GetLastError() != ERROR_FILE_EXISTS) {
+        outMsg = L"备份失败，未做任何修改：" + iniPath; return false;
+    }
     std::ofstream out(iniPath.c_str(), std::ios::binary | std::ios::trunc);
     if (!out.is_open()) { outMsg = L"写入失败（请检查只读属性或权限）：" + iniPath; return false; }
-    out.write(content.data(), (std::streamsize)content.size()); out.close();
+    out.write(patched.data(), (std::streamsize)patched.size()); out.close();
     outMsg = L"已成功开启 DBGConsoleOn=true（已备份 general.ini.bak）。\n若游戏正在运行，请重启一次游戏生效。";
     return true;
 }
@@ -409,8 +408,8 @@ bool EnableGeneralIni(const std::wstring& iniPath, std::wstring& outMsg) {
 void HandleEnableConsoleClick() {
     std::wstring iniPath;
     if (!g_gameExePath.empty()) {
-        size_t pos = ToLowerW(g_gameExePath).find(L"\\bin\\");
-        if (pos != std::wstring::npos) iniPath = g_gameExePath.substr(0, pos) + L"\\bin\\config\\base\\general.ini";
+        std::wstring root = Utf8ToWide(w3trainer::ResolveWitcherRootFromExe(WideToUtf8(g_gameExePath)));
+        if (!root.empty()) iniPath = root + L"\\bin\\config\\base\\general.ini";
     }
     if (iniPath.empty() || GetFileAttributesW(iniPath.c_str()) == INVALID_FILE_ATTRIBUTES) {
         OPENFILENAMEW ofn{ sizeof(ofn) }; wchar_t fileBuf[MAX_PATH] = L"general.ini";
@@ -564,7 +563,7 @@ bool LoadMemory(int slot = 0, bool applyTogglesToGame = false) {
                 g_toggles[idx].state = (v == L"1");
                 InvalidateRect(GetDlgItem(g_hMain, ID_CHK_BASE + (int)idx), nullptr, TRUE);
             }
-        } else if (k == "queue_count") { qCount = _wtoi(v.c_str()); if (qCount > 0 && qCount < 500) loadedQ.resize(qCount); }
+        } else if (k == "queue_count") { qCount = _wtoi(v.c_str()); if (qCount > 0 && qCount <= 100000) loadedQ.resize(qCount); }
         else if (k.rfind("q_type_", 0) == 0) { int i = atoi(k.c_str() + 7); if (i >= 0 && i < (int)loadedQ.size()) loadedQ[i].type = v; }
         else if (k.rfind("q_name_", 0) == 0) { int i = atoi(k.c_str() + 7); if (i >= 0 && i < (int)loadedQ.size()) loadedQ[i].name = v; }
         else if (k.rfind("q_cmd_", 0) == 0) { int i = atoi(k.c_str() + 6); if (i >= 0 && i < (int)loadedQ.size()) loadedQ[i].command = v; }
@@ -651,11 +650,14 @@ void ImportCsvToDb(bool isNpc) {
         if (line.size() >= 3 && (unsigned char)line[0] == 0xEF && (unsigned char)line[1] == 0xBB && (unsigned char)line[2] == 0xBF) line = line.substr(3);
         std::wstring wline = TrimW(Utf8ToWide(line));
         if (wline.empty() || wline[0] == L'#') continue;
-        std::vector<std::wstring> cols; std::wstringstream ss(wline); std::wstring cell;
-        while (std::getline(ss, cell, L',')) cols.push_back(TrimW(cell));
+        std::vector<std::wstring> cols;
+        for (const auto& f : w3trainer::ParseCsvLine(WideToUtf8(wline))) cols.push_back(TrimW(Utf8ToWide(f)));
         if (cols.size() >= 3 && cols[0] != L"分类" && ToLowerW(cols[0]) != L"category") {
             DbEntry e{ cols[0], cols[1], cols[2], cols.size() >= 4 ? cols[3] : L"自定义导入", 0 };
             if (isNpc) g_npcs.push_back(e); else g_items.push_back(e);
+            HWND cmb = isNpc ? g_hCmbNpcCat : g_hCmbItemCat;
+            if (!e.category.empty() && SendMessageW(cmb, CB_FINDSTRINGEXACT, (WPARAM)-1, (LPARAM)e.category.c_str()) == CB_ERR)
+                SendMessageW(cmb, CB_ADDSTRING, 0, (LPARAM)e.category.c_str());
             added++;
         }
     }

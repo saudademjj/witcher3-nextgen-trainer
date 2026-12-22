@@ -1,15 +1,18 @@
 ﻿Unicode True
 !include "MUI2.nsh"
+!ifndef BUILD_DIR
+!define BUILD_DIR "build"
+!endif
 
 Name "巫师3：狂猎 次世代重制版 外部图鉴修改器 v2.0"
-OutFile "/working_dir/c_e4e4f89d0039f3dc/artifacts/file_generation/ttl=63d/output/Witcher3_NextGen_Trainer_Setup_v2.0.exe"
+OutFile "Witcher3_NextGen_Trainer_Setup_v2.0.exe"
 InstallDir "$LOCALAPPDATA\Witcher3NextGenTrainer"
 InstallDirRegKey HKCU "Software\Witcher3NextGenTrainer" "Install_Dir"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 
-!define MUI_ICON "/working_dir/c_e4e4f89d0039f3dc/artifacts/file_generation/ttl=63d/intermediate/w3_trainer_v2/app.ico"
-!define MUI_UNICON "/working_dir/c_e4e4f89d0039f3dc/artifacts/file_generation/ttl=63d/intermediate/w3_trainer_v2/app.ico"
+!define MUI_ICON "app.ico"
+!define MUI_UNICON "app.ico"
 !define MUI_ABORTWARNING
 !define MUI_FINISHPAGE_RUN "$INSTDIR\Witcher3_NextGen_Trainer.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "安装完成后立即启动 巫师3外部图鉴修改器"
@@ -28,14 +31,14 @@ SetCompressor /SOLID lzma
 Section "主程序与全套图鉴资源 (必选)" SecMain
   SectionIn RO
   SetOutPath "$INSTDIR"
-  File "/working_dir/c_e4e4f89d0039f3dc/artifacts/file_generation/ttl=63d/intermediate/w3_trainer_v2/Witcher3_NextGen_Trainer.exe"
-  File "/working_dir/c_e4e4f89d0039f3dc/artifacts/file_generation/ttl=63d/intermediate/w3_trainer_v2/使用说明.txt"
-  File "/working_dir/c_e4e4f89d0039f3dc/artifacts/file_generation/ttl=63d/intermediate/w3_trainer_v2/custom_items_example.csv"
-  File "/working_dir/c_e4e4f89d0039f3dc/artifacts/file_generation/ttl=63d/intermediate/w3_trainer_v2/custom_npcs_example.csv"
+  File "${BUILD_DIR}\Witcher3_NextGen_Trainer.exe"
+  File "使用说明.txt"
+  File "custom_items_example.csv"
+  File "custom_npcs_example.csv"
 
   SetOutPath "$INSTDIR\assets"
-  File "/working_dir/c_e4e4f89d0039f3dc/artifacts/file_generation/ttl=63d/intermediate/w3_trainer_v2/assets/items_atlas.png"
-  File "/working_dir/c_e4e4f89d0039f3dc/artifacts/file_generation/ttl=63d/intermediate/w3_trainer_v2/assets/npcs_atlas.png"
+  File "items_atlas.png"
+  File "npcs_atlas.png"
 
   WriteRegStr HKCU "Software\Witcher3NextGenTrainer" "Install_Dir" "$INSTDIR"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Witcher3NextGenTrainer" "DisplayName" "巫师3：狂猎 次世代重制版 外部图鉴修改器 v2.0"
